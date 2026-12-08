@@ -22,7 +22,8 @@ const LIMIT_SCHEMA = { anyOf: [{ minimum: 1, type: 'integer' }, { enum: [false] 
  *   `{type}` annotations, and parameter names never count.
  *
  * The limit measures prose, not formatting: reformatting a comment, or wrapping it across lines,
- * never changes its length.
+ * never changes its length. Lines with no letter or number — dividers, box-drawing, ASCII art —
+ * are decoration: they never count, and a comment of pure decoration is never reported.
  *
  * Tooling directives (`eslint-disable*`, `@ts-expect-error`, `biome-ignore`, `prettier-ignore`,
  * coverage and bundler pragmas, and similar) stay exempt. The rule lints the justification a
