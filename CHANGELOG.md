@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.0](https://github.com/lxmcgvrn/eslint-plugin-comment-slop/compare/eslint-plugin-comment-slop-v1.2.0...eslint-plugin-comment-slop-v1.3.0) (2026-12-08)
+
+
+### Features
+
+* ignore decoration lines when measuring comments ([#20](https://github.com/lxmcgvrn/eslint-plugin-comment-slop/issues/20)) ([fdd0cc5](https://github.com/lxmcgvrn/eslint-plugin-comment-slop/commit/fdd0cc56d438f4b287984c00f8afebd61425d73e))
+
 ## [1.2.0](https://github.com/alex-mcgovern/eslint-plugin-comment-slop/compare/eslint-plugin-comment-slop-v1.1.0...eslint-plugin-comment-slop-v1.2.0) (2026-08-14)
 
 
