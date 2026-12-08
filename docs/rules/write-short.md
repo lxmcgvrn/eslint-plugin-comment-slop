@@ -12,7 +12,8 @@ A logical comment is:
   `{type}` annotations, and parameter names never count.
 
 The limit measures prose, not formatting: reformatting a comment, or wrapping it across lines,
-never changes its length.
+never changes its length. Lines with no letter or number — dividers, box-drawing, ASCII art —
+are decoration: they never count, and a comment of pure decoration is never reported.
 
 Tooling directives (`eslint-disable*`, `@ts-expect-error`, `biome-ignore`, `prettier-ignore`,
 coverage and bundler pragmas, and similar) stay exempt. The rule lints the justification a
@@ -393,4 +394,67 @@ The following patterns are not considered problems:
 ```js
 // Completed tasks are kept for thirty days so that the user can always restore them from the archive view.
 // "comment-slop/write-short": ["error",104]
+```
+
+### Decoration lines
+
+Only text lines count: a line needs at least one letter or number. Dividers, box-drawing, and ASCII art are decoration, so a section header is measured by its title alone, and a comment made only of decoration is never reported. Text in any script counts.
+
+The following patterns are considered problems:
+
+```js
+/* -------------------------------------------------------------------------------------------------
+ * Reminders fire through the notification service rather than a local timer, so they still arrive when the app is closed.
+ * -----------------------------------------------------------------------------------------------*/
+// "comment-slop/write-short": ["error"]
+// Message: block comment is 119 characters (max 80).
+```
+
+```js
+// =================================================================================================
+// Completed tasks are kept for thirty days so that the user can always restore them from the archive view.
+// =================================================================================================
+// "comment-slop/write-short": ["error"]
+// Message: line comment is 104 characters (max 80).
+```
+
+```js
+// 完了したタスクは三十日間アーカイブに保存されるので、誤って削除した場合でも、夜間のクリーンアップジョブが実行されるまではユーザーがアーカイブ画面からいつでも元に戻せます。
+// "comment-slop/write-short": ["error"]
+// Message: line comment is 85 characters (max 80).
+```
+
+The following patterns are not considered problems:
+
+```js
+/* -------------------------------------------------------------------------------------------------
+ * Table body
+ * -----------------------------------------------------------------------------------------------*/
+// "comment-slop/write-short": ["error"]
+```
+
+```js
+// =================================================================================================
+// "comment-slop/write-short": ["error"]
+```
+
+```js
+/* +------------------------------------------------------------+
+ * |                                                            |
+ * +------------------------------------------------------------+ */
+// "comment-slop/write-short": ["error"]
+```
+
+```js
+// ┌────────────────────────────────────────────────────────────┐
+// │░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░│
+// └────────────────────────────────────────────────────────────┘
+// "comment-slop/write-short": ["error"]
+```
+
+```js
+// =================================================================================================
+// 期限切れのタスクを先に並べる
+// =================================================================================================
+// "comment-slop/write-short": ["error"]
 ```

@@ -17,6 +17,17 @@ const LONG_REFERENCE_URL =
 
 const TAG_SECTION_LINE = ` * @param dueDate - ${LONG_PARAM_PROSE}`
 
+const DIVIDER_WIDTH = 100
+const dividedBlock = (title: string): string =>
+  [
+    `/* ${'-'.repeat(DIVIDER_WIDTH - '/* '.length)}`,
+    ` * ${title}`,
+    ` * ${'-'.repeat(DIVIDER_WIDTH - ' * */'.length)}*/`,
+  ].join('\n')
+const LINE_DIVIDER = `// ${'='.repeat(DIVIDER_WIDTH - '// '.length)}`
+const LONG_JAPANESE_PROSE =
+  '完了したタスクは三十日間アーカイブに保存されるので、誤って削除した場合でも、夜間のクリーンアップジョブが実行されるまではユーザーがアーカイブ画面からいつでも元に戻せます。'
+
 export const caseGroups: CaseGroup[] = [
   {
     description:
@@ -334,6 +345,58 @@ export const caseGroups: CaseGroup[] = [
         options: [{ jsdoc: 200 }],
       },
       { code: `// ${LONG_LINE_PROSE}`, name: 'a raised numeric limit', options: [LONG_LINE_PROSE.length] },
+    ],
+  },
+  {
+    description:
+      'Only text lines count: a line needs at least one letter or number. Dividers, box-drawing, ' +
+      'and ASCII art are decoration, so a section header is measured by its title alone, and a ' +
+      'comment made only of decoration is never reported. Text in any script counts.',
+    invalid: [
+      {
+        code: dividedBlock(LONG_BLOCK_PROSE),
+        errors: [
+          {
+            data: { actual: String(LONG_BLOCK_PROSE.length), label: 'block comment', max: '80' },
+            messageId: 'tooLong',
+          },
+        ],
+        name: 'a section divider whose title is over the limit',
+      },
+      {
+        code: [LINE_DIVIDER, `// ${LONG_LINE_PROSE}`, LINE_DIVIDER].join('\n'),
+        errors: [
+          { data: { actual: String(LONG_LINE_PROSE.length), label: 'line comment', max: '80' }, messageId: 'tooLong' },
+        ],
+        name: 'long prose framed by dividers',
+      },
+      {
+        code: `// ${LONG_JAPANESE_PROSE}`,
+        errors: [
+          {
+            data: { actual: String(LONG_JAPANESE_PROSE.length), label: 'line comment', max: '80' },
+            messageId: 'tooLong',
+          },
+        ],
+        name: 'long prose in a non-Latin script',
+      },
+    ],
+    title: 'Decoration lines',
+    valid: [
+      { code: dividedBlock('Table body'), name: 'a full-width section divider with a short title' },
+      { code: LINE_DIVIDER, name: 'a divider with no text at all' },
+      {
+        code: [`/* +${'-'.repeat(60)}+`, ` * |${' '.repeat(60)}|`, ` * +${'-'.repeat(60)}+ */`].join('\n'),
+        name: 'an ASCII-art box of symbols',
+      },
+      {
+        code: [`// ┌${'─'.repeat(60)}┐`, `// │${'░'.repeat(60)}│`, `// └${'─'.repeat(60)}┘`].join('\n'),
+        name: 'box-drawing characters',
+      },
+      {
+        code: [LINE_DIVIDER, '// 期限切れのタスクを先に並べる', LINE_DIVIDER].join('\n'),
+        name: 'a short non-Latin title',
+      },
     ],
   },
 ]

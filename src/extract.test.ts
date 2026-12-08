@@ -86,6 +86,27 @@ describe('normalization', () => {
   })
 })
 
+describe('decoration lines', () => {
+  it('drops lines with no letter or number from the text', () => {
+    const comments = extract('/* ------\n * Table body\n * ------*/\n// ====\n// Rows render lazily\n// ║║║║\n')
+    expect(comments.map((comment) => comment.text)).toEqual(['Table body', 'Rows render lazily'])
+  })
+
+  it('keeps the full comment span as the range of a block with decoration', () => {
+    const code = '/* ------\n * Table body\n * ------*/'
+    expect(extract(code)[0].range).toEqual([0, code.length])
+  })
+
+  it('produces no logical comment for a comment made only of decoration', () => {
+    expect(extract('/* ------ */\n// ┌──┐\n// └──┘\n/** ====== */\n')).toEqual([])
+  })
+
+  it('counts letters and numbers in any script as text', () => {
+    const comments = extract('// ----\n// 期限切れ\n// ----\n/* 42 */\n')
+    expect(comments.map((comment) => comment.text)).toEqual(['期限切れ', '42'])
+  })
+})
+
 describe('block comments', () => {
   it('treats a multi-line block comment as one logical comment', () => {
     const comments = extract('/* one\n   two\n   three */\nconst a = 1\n')

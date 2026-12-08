@@ -18,19 +18,25 @@ interface NormalizedText {
 }
 
 const WORD_PATTERN = /\S+/gu
+const TEXT_CHARACTER = /[\p{L}\p{N}]/u
 
 const FENCED_CODE = /```[\s\S]*?```/gu
 const INLINE_CODE = /`[^`]*`/gu
 const MARKDOWN_LINK = /\[([^\]]*)\]\(([^)]*)\)/gu
 const BARE_URL = /\bhttps?:\/\/[^\s)]+/gu
 
-/** Joins comment prose chunks into one string, tracking each word's origin. */
+/** True if a comment line has a letter or number; dividers and ASCII art don't. */
+export function isTextLine(line: string): boolean {
+  return TEXT_CHARACTER.test(line)
+}
+
+/** Joins the text lines of a comment into one string, tracking each word's origin. */
 export function buildNormalizedText(chunks: readonly TextChunk[]): NormalizedText {
   const parts: string[] = []
   const words: WordSpan[] = []
   let textStart = 0
 
-  for (const chunk of chunks) {
+  for (const chunk of chunks.filter((candidate) => isTextLine(candidate.text))) {
     for (const match of chunk.text.matchAll(WORD_PATTERN)) {
       const word = match[0]
       words.push({ length: word.length, sourceStart: chunk.sourceStart + match.index, textStart })
